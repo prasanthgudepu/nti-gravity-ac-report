@@ -1,0 +1,167 @@
+:root {
+  --bg-dark: #0f0f14;
+  --bg-card: #1a1a24;
+  --bg-input: #24242f;
+  --text-primary: #f0f0f5;
+  --text-secondary: #8888aa;
+  --accent-primary: #00B4D8;
+  --accent-secondary: #F59E0B;
+  --border-color: #2e2e3e;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Light / Outdoor mode ───────────────────────────────── */
+body.light-mode {
+  --bg-dark:         #f0f2f5;
+  --bg-card:         #ffffff;
+  --bg-input:        #e8eaed;
+  --text-primary:    #111827;
+  --text-secondary:  #6b7280;
+  --accent-primary:  #0284c7;
+  --accent-secondary:#d97706;
+  --border-color:    #d1d5db;
+}
+
+/* Smooth transition between themes */
+*, *::before, *::after {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  min-height: 44px;
+  /* iOS touch target minimum */
+  min-width: 44px;
+  -webkit-tap-highlight-color: rgba(0, 180, 216, 0.2);
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  /* Increased for touch */
+  font-size: 16px;
+  /* Prevent iOS auto-zoom */
+  min-height: 44px;
+  /* Touch target */
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--accent-primary);
+  border-color: transparent;
+}
+
+/* Touch-friendly focus states */
+@media (hover: none) and (pointer: coarse) {
+  button:active {
+    opacity: 0.7;
+    transform: scale(0.98);
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline-width: 3px;
+    /* Thicker on touch devices */
+  }
+}
+
+.container {
+  max-width: 600px;
+  /* Mobile focused */
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 640px) {
+  .container {
+    padding: 0.75rem;
+  }
+
+  /* Stack flex rows on mobile */
+  .flex-mobile-stack {
+    flex-direction: column !important;
+  }
+
+  /* Reduce gap on mobile */
+  .gap-4 {
+    gap: 0.75rem;
+  }
+}
+
+/* Utilities */
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.gap-2 {
+  gap: 0.5rem;
+}
+
+.gap-4 {
+  gap: 1rem;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.text-sm {
+  font-size: 0.875rem;
+}
+
+.font-bold {
+  font-weight: 700;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mt-4 {
+  margin-top: 1rem;
+}
+
+.mb-4 {
+  margin-bottom: 1rem;
+}
