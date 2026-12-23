@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Card, Button, Input } from './Shared';
 import { Trash2, ChevronDown, ChevronUp, Search, Copy, Download, FileText, X, Edit2, Filter, PieChart } from 'lucide-react';
-import { exportToCSV, exportToPDF } from '../utils/exporters';
 import { ProjectStats } from './ProjectStats';
 import { useToast } from '../context/ToastContext';
 
@@ -451,10 +450,25 @@ export const ReportList = ({ reports, onDelete, onClone, onEdit, globalSettings 
 
                 <div className="flex gap-2">
                     <Button variant={showStats ? 'primary' : 'secondary'} onClick={() => setShowStats(!showStats)}><PieChart size={16} /> Stats</Button>
-                    <Button variant="secondary" onClick={() => { try { exportToCSV(filteredReports, globalSettings); } catch(e) { toast.error(e.message); } }}>
+                    <Button variant="secondary" onClick={async () => {
+                        try {
+                            const { exportToCSV } = await import('../utils/exporters');
+                            const csvName = `Reports_${(globalSettings?.projectTitle || 'Project').replace(/\s+/g, '_')}.csv`;
+                            exportToCSV(filteredReports, csvName);
+                        } catch (e) {
+                            toast.error(e.message || 'CSV export failed.');
+                        }
+                    }}>
                         <FileText size={16} /> CSV
                     </Button>
-                    <Button variant="secondary" onClick={() => { try { exportToPDF(filteredReports, globalSettings); } catch(e) { toast.error(e.message || 'PDF export failed.'); } }}>
+                    <Button variant="secondary" onClick={async () => {
+                        try {
+                            const { exportToPDF } = await import('../utils/exporters');
+                            exportToPDF(filteredReports, globalSettings);
+                        } catch (e) {
+                            toast.error(e.message || 'PDF export failed.');
+                        }
+                    }}>
                         <Download size={16} /> PDF
                     </Button>
                 </div>

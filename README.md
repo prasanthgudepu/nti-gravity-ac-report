@@ -1,16 +1,45 @@
-# React + Vite
+# AC Report
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A professional camera assistant (AC) shot-logging web app built with **React 19**, **Vite 7**, and **Supabase** for film and TV productions.
 
-Currently, two official plugins are available:
+## Features
+- **Auth & Crew Onboarding:** Email/password login, signup, and Crew ID setup via Supabase Auth.
+- **Project Dashboard & Settings:** Create, edit, and delete projects with production, director, and DOP metadata, plus dark/light (outdoor) mode.
+- **Dual-Camera Shot Logging:** Cam A / Cam B tabs with "Copy Settings from Camera A", scroll-wheel dials for lens/T-stop/focus/height/mount/meter readings, VFX and lighting tags, and lighting/camera notes.
+- **Live DoF Calculator:** Hyperfocal, near, far, and total depth-of-field calculations based on camera sensor CoC.
+- **Reference Photos & Annotation:** Client-side compression, canvas markup editor (draw/undo/color), and Supabase Storage upload with automatic fallback to inline data URLs.
+- **Draft Autosave:** Debounced `localStorage` recovery for unsaved shots per project.
+- **Real-Time Shot History & Stats:** Live Supabase subscriptions, search/filter toolbar, paired Cam A/B cards, swipe-to-delete, and shot/storage/top-lens stats.
+- **Digital Slate:** Full-screen clapper slate with live clock, tap-to-flash sync clap, and current shot specs.
+- **Exports (Lazy-Loaded):** CSV, JSON backup, and card-based A4 PDF camera reports (2 shot cards per page, sorted by scene/take/camera).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Getting Started
 
-## React Compiler
+### Prerequisites
+- Node.js (LTS recommended) and npm
+- A Supabase project
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Installation
+```bash
+npm install
+```
 
-## Expanding the ESLint configuration
+### Environment Variables
+Create a `.env` file in the project root:
+```env
+VITE_SUPABASE_URL=https://<your-project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<your-anon-key>
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Supabase Setup
+1. Ensure your project has the `projects` and `reports` tables (with RLS policies and realtime enabled on `reports`).
+2. Run [`db/init_lenses.sql`](db/init_lenses.sql) in the Supabase SQL Editor to create and seed the `lenses` catalog.
+3. Run [`db/init_storage.sql`](db/init_storage.sql) in the Supabase SQL Editor to create the `shot-photos` Storage bucket and RLS policies. (If skipped, photos still save inline as compressed data URLs.)
+
+### Scripts
+- `npm run dev` — Start the Vite dev server
+- `npm run build` — Build for production into `dist/`
+- `npm run preview` — Preview the production build
+- `npm run lint` — Run ESLint
+- `node scripts/check_db.js` — Ping Supabase using credentials from `.env`
+- `node scripts/generateLensSql.js` — Regenerate `db/init_lenses.sql` from `lensData.json`

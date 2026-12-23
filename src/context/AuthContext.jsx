@@ -10,29 +10,39 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        let isMounted = true;
+
         // 1. Get initial session with a 3-second timeout fallback
         const timeoutId = setTimeout(() => {
+            if (!isMounted) return;
             setLoading(false);
             console.warn("Supabase connection timed out. Check your antivirus or network.");
         }, 3000);
 
         supabase.auth.getSession().then(({ data: { session } }) => {
             clearTimeout(timeoutId);
+            if (!isMounted) return;
             setUser(session?.user ?? null);
             setLoading(false);
         }).catch((err) => {
             clearTimeout(timeoutId);
+            if (!isMounted) return;
             console.error("Session error:", err);
             setLoading(false);
         });
 
         // 2. Listen for changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            if (!isMounted) return;
             setUser(session?.user ?? null);
             setLoading(false);
         });
 
-        return () => subscription.unsubscribe();
+        return () => {
+            isMounted = false;
+            clearTimeout(timeoutId);
+            subscription.unsubscribe();
+        };
     }, []);
 
     const login = async (email, password) => {

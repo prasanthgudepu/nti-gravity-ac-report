@@ -11,6 +11,7 @@ export const Dial = ({
     labelStyle = {},
 }) => {
     const scrollRef = useRef(null);
+    const timeoutRef = useRef(null);
 
     // Scroll to value on mount or value change
     useEffect(() => {
@@ -22,10 +23,16 @@ export const Dial = ({
         }
     }, [value, items, itemHeight]);
 
-    let timeoutId = null;
+    // Clear pending debounce timer on unmount
+    useEffect(() => {
+        return () => {
+            if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        };
+    }, []);
+
     const onScroll = () => {
-        if (timeoutId) clearTimeout(timeoutId);
-        timeoutId = setTimeout(() => {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        timeoutRef.current = setTimeout(() => {
             if (!scrollRef.current) return;
             const index = Math.round(scrollRef.current.scrollTop / itemHeight);
             if (items[index] && items[index] !== value) {

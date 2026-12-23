@@ -246,7 +246,8 @@ export const ReportForm = ({ onSave, lastReport, globalSettings, onDataChange, i
             take: '',
             meter: { key: '', fill: '', back: '', ambience: '' },
             vfx: [],
-            lights: 'Day',
+            lights: [],
+            lightingNotes: '',
             notes: '',
             photo: null
         };
@@ -640,19 +641,23 @@ export const ReportForm = ({ onSave, lastReport, globalSettings, onDataChange, i
                 <button
                     type="button"
                     onClick={() => {
-                        setCamB({
-                            ...camB,
+                        setCamB(prev => ({
+                            ...prev,
                             lens: camA.lens,
                             stop: camA.stop,
                             focalDist: camA.focalDist,
                             filter: camA.filter,
-                            fps: camA.fps,
-                            iso: camA.iso,
-                            shutter: camA.shutter,
-                            wb: camA.wb,
-                            tint: camA.tint,
-                            nd: camA.nd
-                        });
+                            lut: camA.lut,
+                            settings: {
+                                ...prev.settings,
+                                fps: camA.settings.fps,
+                                iso: camA.settings.iso,
+                                shutter: camA.settings.shutter,
+                                wb: camA.settings.wb,
+                                tint: camA.settings.tint,
+                                nd: camA.settings.nd
+                            }
+                        }));
                         toast.success('Settings copied from Camera A to Camera B.');
                     }}
                     style={{

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Camera, FileText, Plus, LogOut, ArrowLeft, Sun, Moon } from 'lucide-react';
 import { ReportForm } from './components/ReportForm';
 import { ReportList } from './components/ReportList';
-import { LENS_KITS } from './data/lensData';
 import { SlateView } from './components/SlateView';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Login } from './components/Auth/Login';
@@ -12,6 +11,7 @@ import { ProjectList } from './components/Dashboard/ProjectList';
 import { CreateProject } from './components/Dashboard/CreateProject';
 import { projectService } from './services/projectService';
 import { reportService } from './services/reportService';
+import { storageService } from './services/storageService';
 import { ToastProvider, useToast } from './context/ToastContext';
 
 const INITIAL_REPORTS = [];
@@ -75,8 +75,17 @@ const ProjectWorkspace = ({ project, onBack, initialView = 'list' }) => {
       intExt: r.int_ext,
       dayNight: r.day_night,
       focalDist: r.focal_dist,
-      cameraModel: r.settings?.cameraModel,
-      lensKit: r.settings?.lensKit
+      cameraModel: r.settings?.cameraModel ?? r.cameraModel,
+      lensKit: r.settings?.lensKit ?? r.lensKit,
+      lut: r.settings?.lut ?? r.lut,
+      height: r.settings?.height ?? r.height,
+      mount: r.settings?.mount ?? r.mount,
+      tilt: r.settings?.tilt ?? r.tilt,
+      roll: r.settings?.roll ?? r.roll,
+      lights: Array.isArray(r.settings?.lights)
+        ? r.settings.lights
+        : (Array.isArray(r.lights) ? r.lights : (r.lights ? [r.lights] : [])),
+      lightingNotes: r.settings?.lightingNotes ?? r.lightingNotes ?? ''
     }));
   }, [reports]);
 
@@ -96,7 +105,7 @@ const ProjectWorkspace = ({ project, onBack, initialView = 'list' }) => {
     // Realtime Subscription
     const subscription = reportService.subscribeToProject(project.id, (payload) => {
       if (payload.eventType === 'INSERT') {
-        setReports(prev => [payload.new, ...prev]);
+        setReports(prev => prev.some(r => r.id === payload.new.id) ? prev : [payload.new, ...prev]);
       } else if (payload.eventType === 'UPDATE') {
         setReports(prev => prev.map(r => r.id === payload.new.id ? payload.new : r));
       } else if (payload.eventType === 'DELETE') {
@@ -117,6 +126,11 @@ const ProjectWorkspace = ({ project, onBack, initialView = 'list' }) => {
       // Actually, for better UX let's wait for the server response to ensure ID is correct
 
       for (const r of reportsToSave) {
+        // Upload data-URL photos to Supabase Storage when configured (graceful fallback to inline data URL)
+        const photoValue = r.photo
+          ? await storageService.uploadPhoto(r.photo, project.id)
+          : r.photo;
+
         // Construct strictly defined payload for Supabase
         // We intentionally EXCLUDE ...r to avoid sending non-schema fields like 'cameraModel' or 'lensKit'
         const reportData = {
@@ -134,14 +148,21 @@ const ProjectWorkspace = ({ project, onBack, initialView = 'list' }) => {
           settings: {
             ...r.settings,
             cameraModel: r.cameraModel,
-            lensKit: r.lensKit
+            lensKit: r.lensKit,
+            lut: r.lut,
+            height: r.height,
+            mount: r.mount,
+            tilt: r.tilt,
+            roll: r.roll,
+            lights: Array.isArray(r.lights) ? r.lights : (r.lights ? [r.lights] : []),
+            lightingNotes: r.lightingNotes || ''
           },
           meter: r.meter,
           vfx: r.vfx,
           notes: r.notes,
           card: r.card,
           clip: r.clip,
-          photo: r.photo // Base64 string
+          photo: photoValue
         };
 
         if (r.id && !r.id.toString().startsWith('temp_')) {
@@ -153,7 +174,7 @@ const ProjectWorkspace = ({ project, onBack, initialView = 'list' }) => {
           // Remove temp ID
           delete reportData.id;
           const created = await reportService.create(reportData);
-          setReports(prev => [created, ...prev]);
+          setReports(prev => prev.some(item => item.id === created.id) ? prev : [created, ...prev]);
         }
       }
 
@@ -169,8 +190,14 @@ const ProjectWorkspace = ({ project, onBack, initialView = 'list' }) => {
   const handleDeleteReport = async (id) => {
     const ok = await confirm('Delete this report?', { confirmLabel: 'Delete', danger: true });
     if (ok) {
-      await reportService.delete(id);
-      toast.success('Report deleted.');
+      try {
+        await reportService.delete(id);
+        setReports(prev => prev.filter(r => r.id !== id));
+        toast.success('Report deleted.');
+      } catch (error) {
+        console.error("Delete Report Failed:", error);
+        toast.error(`Failed to delete report: ${error.message}`);
+      }
     }
   };
 
@@ -350,7 +377,7 @@ const ProjectWorkspace = ({ project, onBack, initialView = 'list' }) => {
             <ReportForm
               key={editingReport ? editingReport.id : 'new_shot'}
               onSave={handleSaveReport}
-              lastReport={cloneReport || reports[0]}
+              lastReport={cloneReport || mappedReports[0]}
               initialData={editingReport}
               globalSettings={globalSettings}
               onDataChange={setCurrentShotData}
@@ -475,7 +502,7 @@ const Dashboard = () => {
       });
       setProjects(projects.map(p => p.id === updated.id ? updated : p));
       setEditingProject(null);
-    } catch (err) {
+    } catch {
       toast.error('Failed to update project.');
     }
   };
@@ -487,7 +514,7 @@ const Dashboard = () => {
         await projectService.delete(project.id);
         setProjects(projects.filter(p => p.id !== project.id));
         toast.success(`"${project.title}" deleted.`);
-      } catch (err) {
+      } catch {
         toast.error('Failed to delete project.');
       }
     }

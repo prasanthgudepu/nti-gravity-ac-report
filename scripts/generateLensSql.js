@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const jsonPath = 'c:/Users/WIN/OneDrive/Desktop/lensData.json';
+const jsonPath = path.join(__dirname, '../lensData.json');
 const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
 
 let sql = `

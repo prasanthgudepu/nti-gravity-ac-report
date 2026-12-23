@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button } from '../Shared';
 import { Plus, Folder, Calendar, Trash2, Edit2, FileText, MoreVertical, FileSpreadsheet, FileJson } from 'lucide-react';
-import { exportToCSV, downloadJSON } from '../../utils/exporters';
 import { reportService } from '../../services/reportService';
 import { useToast } from '../../context/ToastContext';
 
@@ -11,14 +10,35 @@ const ProjectCard = ({ project, onSelectProject, onNewShot, onEdit, onDelete, ac
     const { toast } = useToast();
     const isMenuOpen = activeMenuId === project.id;
 
+    const mapReport = (r) => ({
+        ...r,
+        intExt: r.int_ext,
+        dayNight: r.day_night,
+        focalDist: r.focal_dist,
+        cameraModel: r.settings?.cameraModel ?? r.cameraModel,
+        lensKit: r.settings?.lensKit ?? r.lensKit,
+        lut: r.settings?.lut ?? r.lut,
+        height: r.settings?.height ?? r.height,
+        mount: r.settings?.mount ?? r.mount,
+        tilt: r.settings?.tilt ?? r.tilt,
+        roll: r.settings?.roll ?? r.roll,
+        lights: Array.isArray(r.settings?.lights)
+            ? r.settings.lights
+            : (Array.isArray(r.lights) ? r.lights : (r.lights ? [r.lights] : [])),
+        lightingNotes: r.settings?.lightingNotes ?? r.lightingNotes ?? ''
+    });
+
     const handleExportCSV = async (e) => {
         e.stopPropagation();
         setActiveMenuId(null);
         try {
-            const reports = await reportService.getByProject(project.id);
-            const formatted = reports.map(r => ({ ...r, intExt: r.int_ext, dayNight: r.day_night, focalDist: r.focal_dist }));
+            const [{ exportToCSV }, reports] = await Promise.all([
+                import('../../utils/exporters'),
+                reportService.getByProject(project.id),
+            ]);
+            const formatted = reports.map(mapReport);
             exportToCSV(formatted, `Reports_${project.title}`);
-        } catch (err) {
+        } catch {
             toast.error('Failed to export CSV.');
         }
     };
@@ -27,10 +47,13 @@ const ProjectCard = ({ project, onSelectProject, onNewShot, onEdit, onDelete, ac
         e.stopPropagation();
         setActiveMenuId(null);
         try {
-            const reports = await reportService.getByProject(project.id);
-            const formatted = reports.map(r => ({ ...r, intExt: r.int_ext, dayNight: r.day_night, focalDist: r.focal_dist }));
+            const [{ downloadJSON }, reports] = await Promise.all([
+                import('../../utils/exporters'),
+                reportService.getByProject(project.id),
+            ]);
+            const formatted = reports.map(mapReport);
             downloadJSON(formatted, `Backup_${project.title}`);
-        } catch (err) {
+        } catch {
             toast.error('Failed to export JSON.');
         }
     };

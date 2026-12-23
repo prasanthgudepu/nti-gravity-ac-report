@@ -92,8 +92,6 @@ export const exportToPDF = (reports, globalSettings) => {
         };
 
         // ── Helpers ─────────────────────────────────────────────
-        const rgb = (arr) => ({ r: arr[0], g: arr[1], b: arr[2] });
-
         const setFill = (arr) => doc.setFillColor(...arr);
         const setDraw = (arr) => doc.setDrawColor(...arr);
         const setTxt  = (arr) => doc.setTextColor(...arr);
@@ -119,10 +117,7 @@ export const exportToPDF = (reports, globalSettings) => {
         };
 
         // ── Page header ─────────────────────────────────────────
-        let currentPage = 0;
-
         const drawPageHeader = () => {
-            currentPage++;
             // Dark header bar
             setFill(C.black);
             doc.rect(0, 0, PW, 22, 'F');
@@ -142,9 +137,8 @@ export const exportToPDF = (reports, globalSettings) => {
             const infoLine = [director, dop].filter(Boolean).join('   ·   ');
             if (infoLine) doc.text(infoLine, M, 16);
 
-            // Date + page number (right-aligned)
+            // Date (right-aligned)
             const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-            const pageCountRef = reports.length; // approximate, real count set in footer
             setTxt(C.lightGrey);
             doc.text(dateStr, PW - M, 10, { align: 'right' });
 
@@ -193,8 +187,6 @@ export const exportToPDF = (reports, globalSettings) => {
             doc.rect(cx, cy, cw, 3, 'F');
 
             // ── Header row ──────────────────────────────────────
-            const hY = cy + 9;
-
             // CAM badge
             setFill(camColor);
             doc.roundedRect(cx + 4, cy + 4, 16, 5.5, 1, 1, 'F');
@@ -367,7 +359,11 @@ export const exportToPDF = (reports, globalSettings) => {
                 doc.setFontSize(7);
                 doc.setFont('helvetica', 'normal');
                 setTxt(C.white);
-                doc.text(noteLines[0], cx + 20, cy + ch - 11); // only first line to fit
+                const visibleLines = noteLines.slice(0, 3);
+                if (noteLines.length > 3) {
+                    visibleLines[2] = visibleLines[2].replace(/\s*\S*$/, '…');
+                }
+                doc.text(visibleLines, cx + 20, cy + ch - 11);
             }
         };
 
